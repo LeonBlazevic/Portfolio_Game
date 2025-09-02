@@ -1,9 +1,11 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.14.36414.22 d17.14
+VisualStudioVersion = 17.14.36414.22
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PortfolioGame", "PortfolioGame.csproj", "{C24E7633-9F6F-D54A-6866-5C238C8E4C6D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MonoGameLibrary", "..\..\..\..\Desktop\FERIT - Leon\4. semestar\RPPOON\Vježbanje\MonoGameLibrary\MonoGameLibrary.csproj", "{4DAFBFCE-7557-217C-4513-3D0151BF526E}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -15,6 +17,10 @@ Global
 		{C24E7633-9F6F-D54A-6866-5C238C8E4C6D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C24E7633-9F6F-D54A-6866-5C238C8E4C6D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C24E7633-9F6F-D54A-6866-5C238C8E4C6D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4DAFBFCE-7557-217C-4513-3D0151BF526E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4DAFBFCE-7557-217C-4513-3D0151BF526E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4DAFBFCE-7557-217C-4513-3D0151BF526E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4DAFBFCE-7557-217C-4513-3D0151BF526E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

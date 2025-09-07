@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas>
+	<Texture>images/atlas</Texture>
+	<Regions>
+		<Region name="agent-idle-1" x="0" y="256" width="140" height="216" />
+		<Region name="agent-idle-2" x="171" y="256" width="147" height="216" />
+		<Region name="agent-up-1" x="4" y="4" width="147" height="223" />
+		<Region name="agent-down-1" x="4" y="4" width="147" height="223" />
+		<Region name="agent-left-1" x="328" y="256" width="140" height="215" />
+		<Region name="agent-right-1" x="338" y="9" width="140" height="215" />
+		<!-- Add the rest of the animations from the atlas def and make the animations-->
+	</Regions>
+	<Animations>
+		<Animation name="agent-idle-animation" delay="200">
+			<Frame region="agent-idle-1" />
+			<Frame region="agent-idle-2" />
+		</Animation>
+		<Animation name="agent-up-animation" delay="200">
+			<Frame region="agent-up-1" />
+			<Frame region="agent-up-1" />
+		</Animation>
+		<Animation name="agent-left-animation" delay="200">
+			<Frame region="agent-left-1" />
+			<Frame region="agent-left-1" />
+		</Animation>
+		<Animation name="agent-right-animation" delay="200">
+			<Frame region="agent-right-1" />
+			<Frame region="agent-right-1" />
+		</Animation>
+		<Animation name="agent-down-animation" delay="200">
+			<Frame region="agent-right-1" />
+			<Frame region="agent-right-1" />
+		</Animation>
+	</Animations>
+</TextureAtlas>

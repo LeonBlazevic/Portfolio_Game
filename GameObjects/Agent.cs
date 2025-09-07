@@ -4,6 +4,8 @@ using Microsoft.Xna.Framework.Input;
 using MonoGameLibrary;
 using MonoGameLibrary.Graphics;
 using System;
+using System.Collections.Generic;
+using static PortfolioGame.Game1;
 
 namespace PortfolioGame.GameObjects;
 
@@ -11,16 +13,42 @@ public class Agent
 {
     public EventHandler BodyCollision;
 
+    private AnimatedSprite _sprite;
 
-    private const float MOVEMENT_SPEED = 5.0f;
-
-    private Texture2D _texture;
     private Vector2 _position;
-    public Agent(Texture2D texture, Vector2 position)
+
+
+
+    private Vector2 newPosition;
+
+    private SpriteBatch spritebatch;
+
+    private const float MOVEMENT_SPEED = 7.0f;
+
+    public float Speed
     {
-        _texture = texture;
-        _position = position;
+        get {  return MOVEMENT_SPEED; }
     }
+
+    private Dictionary<Game1.Direction, AnimatedSprite> _animationsDict;
+    private Game1.Direction _currentDirection;
+
+    public Agent(Dictionary<Direction, AnimatedSprite> animations, Vector2 position, SpriteBatch spritebatch)
+    {
+        _animationsDict = animations;
+        _position = position;
+        _currentDirection = Direction.Idle;
+        _sprite = _animationsDict[_currentDirection];
+        this.spritebatch = spritebatch;
+    }
+
+
+    public Vector2 Position
+    {
+        get { return _position; }
+    }
+
+   
 
     public void Initialize(Vector2 startingPosition)
     {
@@ -32,12 +60,14 @@ public class Agent
         CheckKeyboardInput();
 
         CheckGamePadInput();
-    }
 
+
+
+    }
     private void CheckGamePadInput()
     {
         GamePadState gamePadState = GamePad.GetState(PlayerIndex.One);
-
+        newPosition = _position;
         // If the A button is held down, the movement speed increases by 1.5
         // and the gamepad vibrates as feedback to the player.
         float speed = MOVEMENT_SPEED;
@@ -56,40 +86,45 @@ public class Agent
         // more granular analog value that can be used for movement.
         if (gamePadState.ThumbSticks.Left != Vector2.Zero)
         {
-            _position.X += gamePadState.ThumbSticks.Left.X * speed;
-            _position.Y -= gamePadState.ThumbSticks.Left.Y * speed;
+            newPosition.X += gamePadState.ThumbSticks.Left.X * speed;
+            newPosition.Y -= gamePadState.ThumbSticks.Left.Y * speed;
         }
         else
         {
             // If DPadUp is down, move the slime up on the screen.
             if (gamePadState.IsButtonDown(Buttons.DPadUp))
             {
-                _position.Y -= speed;
+                newPosition.Y -= speed;
             }
 
             // If DPadDown is down, move the slime down on the screen.
             if (gamePadState.IsButtonDown(Buttons.DPadDown))
             {
-                _position.Y += speed;
+                newPosition.Y += speed;
             }
 
             // If DPapLeft is down, move the slime left on the screen.
             if (gamePadState.IsButtonDown(Buttons.DPadLeft))
             {
-                _position.X -= speed;
+                newPosition.X -= speed;
             }
 
             // If DPadRight is down, move the slime right on the screen.
             if (gamePadState.IsButtonDown(Buttons.DPadRight))
             {
-                _position.X += speed;
+                newPosition.X += speed;
             }
+
         }
+        //if (CanMove(newPosition))
+            _position = newPosition;
     }
     private void CheckKeyboardInput()
     {
         KeyboardState keyboardState = Keyboard.GetState();
 
+        
+        newPosition = _position;
         float speed = MOVEMENT_SPEED;
         if (keyboardState.IsKeyDown(Keys.LeftShift))
         {
@@ -99,41 +134,58 @@ public class Agent
         // If the W or Up keys are down, move the slime up on the screen.
         if (keyboardState.IsKeyDown(Keys.W) || keyboardState.IsKeyDown(Keys.Up))
         {
-            _position.Y -= speed;
+            newPosition.Y -= speed;
         }
 
         // if the S or Down keys are down, move the slime down on the screen.
         if (keyboardState.IsKeyDown(Keys.S) || keyboardState.IsKeyDown(Keys.Down))
         {
-            _position.Y += speed;
+            newPosition.Y += speed;
         }
 
         // If the A or Left keys are down, move the slime left on the screen.
         if (keyboardState.IsKeyDown(Keys.A) || keyboardState.IsKeyDown(Keys.Left))
         {
-            _position.X -= speed;
+            newPosition.X -= speed;
         }
 
         // If the D or Right keys are down, move the slime right on the screen.
         if (keyboardState.IsKeyDown(Keys.D) || keyboardState.IsKeyDown(Keys.Right))
         {
-            _position.X += speed;
+            newPosition.X += speed;
         }
+
+
+        Vector2 movement = newPosition - _position;
+
+        if (movement.X > 0)
+            _currentDirection = Direction.Right;
+        else if (movement.X < 0)
+            _currentDirection = Direction.Left;
+        else if (movement.Y > 0)
+            _currentDirection = Direction.Down;
+        else if (movement.Y < 0)
+            _currentDirection = Direction.Up;
+        else
+            _currentDirection = Direction.Idle;
+
+       _sprite = _animationsDict[_currentDirection];
+        //if (CanMove(newPosition))
+        _position = newPosition;
     }
 
     public void Draw(SpriteBatch spriteBatch)
     {
         float scale = 0.3f;
-        Vector2 origin = new Vector2(_texture.Width / 2f, _texture.Height / 2f);
+        Vector2 origin = new Vector2(_sprite.Width / 2f, _sprite.Height / 2f);
 
-        spriteBatch.Draw(_texture, _position, null, Color.White, 0f, origin, scale, SpriteEffects.None, 0f);
+        _sprite.Draw(spriteBatch, _position);
     }
 
     public void Update(GameTime gameTime)
     {
-        //_agent.Update(gameTime);
-
         HandleInput();
+        _sprite.Update(gameTime);
     }
 }
 

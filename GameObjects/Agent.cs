@@ -176,7 +176,6 @@ public class Agent
 
     public void Draw(SpriteBatch spriteBatch)
     {
-        float scale = 0.3f;
         Vector2 origin = new Vector2(_sprite.Width / 2f, _sprite.Height / 2f);
 
         _sprite.Draw(spriteBatch, _position);

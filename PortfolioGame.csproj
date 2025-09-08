@@ -13,6 +13,8 @@
   <ItemGroup>
     <None Remove="Content\images\agent.png" />
     <None Remove="Content\images\atlas-definition.xml" />
+    <None Remove="Content\images\atlas.png" />
+    <None Remove="Content\images\dialogue-box.png" />
     <None Remove="Icon.ico" />
     <None Remove="Icon.bmp" />
   </ItemGroup>

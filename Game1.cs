@@ -1,12 +1,12 @@
 ﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using MonoGameLibrary;
 using MonoGameLibrary.Graphics;
 using PortfolioGame.GameObjects;
-using System;
+using PortfolioGame.UI;
 using System.Collections.Generic;
-using static PortfolioGame.Game1;
 
 namespace PortfolioGame;
 
@@ -22,19 +22,24 @@ public class Game1 : Game
     private AnimatedSprite _agentAnimationLeft;
     private AnimatedSprite _agentAnimationRight;
 
+    private AnimatedSprite _curatorAnimationStanding;
+
     private Agent _agent;
+    private Curator _curator;
+    private DialogueBox _dialogueBox;
+    private SpriteFont _font;
     public Game1()
     {
         _graphics = new GraphicsDeviceManager(this);
         Content.RootDirectory = "Content";
-        IsMouseVisible = false;
+        IsMouseVisible = true;
     }
 
 
     protected override void Initialize()
     {
 
-        
+
         // TODO: Add your initialization logic here
         base.Initialize();
 
@@ -62,7 +67,12 @@ public class Game1 : Game
 
         _spriteBatch = new SpriteBatch(GraphicsDevice);
 
-        //_agent_front_facing = Content.Load<Texture2D>("images/agent-front-1");
+        int screenWidth = _graphics.PreferredBackBufferWidth;
+        int screenHeight = _graphics.PreferredBackBufferHeight;
+        Rectangle dialogBounds = new Rectangle(0, screenHeight * 3 / 4, screenWidth, screenHeight / 4);
+
+        Vector2 dialogueBoxPos = new Vector2(0, screenHeight * 3 / 4);
+        Vector2 dialogueBoxSize = new Vector2(screenWidth, screenHeight / 4);
 
         Dictionary<Direction, AnimatedSprite> agentAnimations = new Dictionary<Direction, AnimatedSprite>
             {
@@ -72,17 +82,33 @@ public class Game1 : Game
                 { Direction.Left, atlas.CreateAnimatedSprite("agent-left-animation") },
                 { Direction.Right, atlas.CreateAnimatedSprite("agent-right-animation") }
             };
-
-        foreach (var anim in agentAnimations)
+        _agent = new Agent(agentAnimations, Vector2.Zero, _spriteBatch);
+        foreach (KeyValuePair<Direction, AnimatedSprite> anim in agentAnimations)
         {
             anim.Value.CenterOrigin();
             anim.Value.Scale = new Vector2(0.5f, 0.5f);
         }
+
+        _curatorAnimationStanding = atlas.CreateAnimatedSprite("curator-animation");
+        _curatorAnimationStanding.Scale = new Vector2(0.6f, 0.6f);
+        _curator = new Curator(_curatorAnimationStanding, new Vector2(400, 400), _spriteBatch);
+
+        _font = Content.Load<SpriteFont>("fonts/DialogueFont");
+        var boxTexture = Content.Load<Texture2D>("images/dialogue-box");
+        SoundEffect _blip = Content.Load<SoundEffect>("sounds/blip");
+
+        _dialogueBox = new DialogueBox(boxTexture, _font, dialogBounds, _blip, new Vector2(18, 12), borderPx: 8);
         
-
-
-        _agent = new Agent(agentAnimations, Vector2.Zero, _spriteBatch);
-        // TODO: use this.Content to load your game content here
+    }
+    private void UpdateDialogueBounds()
+    {
+        int screenWidth = _graphics.PreferredBackBufferWidth;
+        int screenHeight = _graphics.PreferredBackBufferHeight;
+        _dialogueBox.SetBounds(new Rectangle(
+            0,
+            screenHeight * 3 / 4,
+            screenWidth,
+            screenHeight / 4));
     }
 
     protected override void Update(GameTime gameTime)
@@ -101,6 +127,21 @@ public class Game1 : Game
         // TODO: Add your update logic here
 
         _agent.Update(gameTime);
+        _curator.Update(gameTime);
+        _dialogueBox.Update(gameTime);
+        if (!_dialogueBox.IsActive && Vector2.Distance(_agent.Position, _curator.Position) < 48 && Keyboard.GetState().IsKeyDown(Keys.E))
+        {
+            var lines = new List<string> {
+                " ",
+        "Hello friend. This world is my portfolio.",
+        "I made these games, websites, and a bunch of nonsense."
+    };
+            _dialogueBox.SetDialogue(lines);
+        }
+        UpdateDialogueBounds();
+
+
+
         base.Update(gameTime);
     }
 
@@ -113,9 +154,12 @@ public class Game1 : Game
 
 
         _agent.Draw(_spriteBatch);
+        _curator.Draw(_spriteBatch);
+        _dialogueBox.Draw(_spriteBatch);
+
 
         _spriteBatch.End();
-        
+
         base.Draw(gameTime);
     }
 }

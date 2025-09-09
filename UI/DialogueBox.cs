@@ -23,9 +23,12 @@ namespace PortfolioGame.UI
         private int _charIndex;
         private double _timer;
         private double _charDelay = 0.03; // seconds per character
+        
         private bool _isActive;
         private bool _isFinished;
+        private bool _waitingForClose;
 
+        private List<string> _lastLines;
         private KeyboardState _prevKb;
 
         public DialogueBox(Texture2D background, SpriteFont font, Rectangle bounds, SoundEffect blip = null, Vector2? padding = null, int borderPx = 8)
@@ -42,16 +45,9 @@ namespace PortfolioGame.UI
         // Queue multiple lines (e.g. entire conversation)
         public void SetDialogue(IEnumerable<string> lines)
         {
+            _lastLines = new List<string>(lines);
             _queue.Clear();
-            foreach (var l in lines) _queue.Enqueue(l);
-            StartNext();
-        }
-
-        // Start a single line
-        public void Start(string text)
-        {
-            _queue.Clear();
-            _queue.Enqueue(text);
+            foreach (var line in lines) _queue.Enqueue(line);
             StartNext();
         }
 
@@ -59,7 +55,8 @@ namespace PortfolioGame.UI
         {
             if (_queue.Count == 0)
             {
-                _isActive = false;
+                _waitingForClose = true;
+                _isFinished = true;
                 return;
             }
 
@@ -67,6 +64,7 @@ namespace PortfolioGame.UI
             _visibleText = "";
             _charIndex = 0;
             _timer = 0;
+            _waitingForClose = false;
             _isFinished = false;
             _isActive = true;
         }
@@ -78,11 +76,19 @@ namespace PortfolioGame.UI
             if (!_isActive) return;
 
             var kb = Keyboard.GetState();
+            bool eJustPressed = kb.IsKeyDown(Keys.E) && !_prevKb.IsKeyDown(Keys.E);
 
-            bool ePressed = kb.IsKeyDown(Keys.E);
-            bool eJustPressed = ePressed && !_prevKb.IsKeyDown(Keys.E);
-
-            if (!_isFinished)
+            if(!_isActive)
+            {
+                _prevKb = kb;
+                return;
+            }
+            if (_waitingForClose)
+            {
+                if (eJustPressed)
+                    _isActive = false;  // ✅ extra press closes
+            }
+            else if (!_isFinished)
             {
                 // If E pressed while typing -> reveal full line immediately
                 if (eJustPressed)
@@ -90,8 +96,6 @@ namespace PortfolioGame.UI
                     _visibleText = _fullText;
                     _charIndex = _fullText.Length;
                     _isFinished = true;
-                    _prevKb = kb;
-                    return;
                 }
 
                 _timer += gameTime.ElapsedGameTime.TotalSeconds;
@@ -100,8 +104,6 @@ namespace PortfolioGame.UI
                 {
                     _visibleText += _fullText[_charIndex++];
                     _timer -= _charDelay;
-
-                    // play blip (optional)
                     _blip?.Play();
                 }
 
@@ -112,17 +114,20 @@ namespace PortfolioGame.UI
             }
             else
             {
-                // Finished current line — E advances to next line (or closes)
                 if (eJustPressed)
                 {
                     if (_queue.Count > 0)
+                    {
                         StartNext();
+                    }
                     else
                     {
-                        _isActive = false; // end conversation
+                        // ✅ Close immediately after the last line
+                        _isActive = false;
                     }
                 }
             }
+            
 
             _prevKb = kb;
         }

@@ -17,6 +17,8 @@ public class Game1 : Game
 
     private Texture2D _agent_front_facing;
     private Tilemap tileMap;
+    
+    private Agent _agent;
     private AnimatedSprite _agentAnimationStanding;
     private AnimatedSprite _agentAnimationUp;
     private AnimatedSprite _agentAnimationLeft;
@@ -24,10 +26,16 @@ public class Game1 : Game
 
     private AnimatedSprite _curatorAnimationStanding;
 
-    private Agent _agent;
     private Curator _curator;
     private DialogueBox _dialogueBox;
     private SpriteFont _font;
+
+    private Camera _camera;
+    private int _mapWidth = 100;
+    private int _mapHeight = 100;
+    private int _tileSize = 32;
+
+    private KeyboardState _prevKb;
     public Game1()
     {
         _graphics = new GraphicsDeviceManager(this);
@@ -98,7 +106,9 @@ public class Game1 : Game
         SoundEffect _blip = Content.Load<SoundEffect>("sounds/blip");
 
         _dialogueBox = new DialogueBox(boxTexture, _font, dialogBounds, _blip, new Vector2(18, 12), borderPx: 8);
-        
+
+        _camera = new Camera(GraphicsDevice.Viewport);
+
     }
     private void UpdateDialogueBounds()
     {
@@ -116,6 +126,8 @@ public class Game1 : Game
         if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
             Exit();
 
+
+        //toggle fullscreen
         if (Keyboard.GetState().IsKeyDown(Keys.F11))
         {
             _graphics.IsFullScreen = !_graphics.IsFullScreen;
@@ -124,23 +136,35 @@ public class Game1 : Game
             _graphics.PreferredBackBufferHeight = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Height;
             _graphics.ApplyChanges();
         }
-        // TODO: Add your update logic here
 
         _agent.Update(gameTime);
         _curator.Update(gameTime);
-        _dialogueBox.Update(gameTime);
-        if (!_dialogueBox.IsActive && Vector2.Distance(_agent.Position, _curator.Position) < 48 && Keyboard.GetState().IsKeyDown(Keys.E))
+        
+
+
+
+        var kb = Keyboard.GetState();
+        bool ePressed = kb.IsKeyDown(Keys.E);
+        bool eJustPressed = ePressed && !_prevKb.IsKeyDown(Keys.E);
+
+
+        if (!_dialogueBox.IsActive &&
+            Vector2.Distance(_agent.Position, _curator.Position) < 48 &&
+            eJustPressed)
         {
-            var lines = new List<string> {
-                " ",
-        "Hello friend. This world is my portfolio.",
-        "I made these games, websites, and a bunch of nonsense."
-    };
+            var lines = new List<string> 
+            {
+                "Hello friend. This world is my portfolio.",
+                "I made these games, websites, and a bunch of nonsense."
+            };
             _dialogueBox.SetDialogue(lines);
         }
+
+        _dialogueBox.Update(gameTime);
         UpdateDialogueBounds();
 
-
+        _camera.Follow(_agent.Position, _mapWidth, _mapHeight, _tileSize);
+        _prevKb = kb;
 
         base.Update(gameTime);
     }
@@ -150,14 +174,16 @@ public class Game1 : Game
         GraphicsDevice.Clear(Color.CornflowerBlue);
 
         // Begin the sprite batch to prepare for rendering.
-        _spriteBatch.Begin(samplerState: SamplerState.PointClamp);
+        _spriteBatch.Begin(samplerState: SamplerState.PointClamp, transformMatrix: _camera.Transform);
 
 
         _agent.Draw(_spriteBatch);
         _curator.Draw(_spriteBatch);
+        _spriteBatch.End();
+
+
+        _spriteBatch.Begin(samplerState: SamplerState.PointClamp);
         _dialogueBox.Draw(_spriteBatch);
-
-
         _spriteBatch.End();
 
         base.Draw(gameTime);

@@ -15,9 +15,9 @@ public class Game1 : Game
     private GraphicsDeviceManager _graphics;
     private SpriteBatch _spriteBatch;
 
-    private Texture2D _agent_front_facing;
-    private Tilemap tileMap;
-    
+    private Tilemap _tileMap;
+    private Tileset _tileset;
+
     private Agent _agent;
     private AnimatedSprite _agentAnimationStanding;
     private AnimatedSprite _agentAnimationUp;
@@ -31,8 +31,8 @@ public class Game1 : Game
     private SpriteFont _font;
 
     private Camera _camera;
-    private int _mapWidth = 100;
-    private int _mapHeight = 100;
+    private int _mapWidth = 50;
+    private int _mapHeight = 50;
     private int _tileSize = 32;
 
     private KeyboardState _prevKb;
@@ -70,8 +70,15 @@ public class Game1 : Game
 
         TextureAtlas atlas = TextureAtlas.FromFile(Content, "images/atlas-definition.xml");
 
+        _tileMap = Tilemap.FromFile(Content, "images/tilemap-definition.xml");
 
+        float scaleX = 0.6f;
+        float scaleY = 0.6f;
+        _tileMap.Scale = new Vector2(scaleX, scaleY);
 
+        _mapWidth = _tileMap.Columns;
+        _mapHeight = _tileMap.Rows;
+        _tileSize = (int)_tileMap.TileWidth;
 
         _spriteBatch = new SpriteBatch(GraphicsDevice);
 
@@ -171,11 +178,12 @@ public class Game1 : Game
 
     protected override void Draw(GameTime gameTime)
     {
-        GraphicsDevice.Clear(Color.CornflowerBlue);
+        GraphicsDevice.Clear(Color.OrangeRed);
 
         // Begin the sprite batch to prepare for rendering.
         _spriteBatch.Begin(samplerState: SamplerState.PointClamp, transformMatrix: _camera.Transform);
 
+        _tileMap.Draw(_spriteBatch);
 
         _agent.Draw(_spriteBatch);
         _curator.Draw(_spriteBatch);

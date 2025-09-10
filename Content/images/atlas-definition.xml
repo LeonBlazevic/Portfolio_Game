@@ -11,6 +11,8 @@
 
 		<Region name ="curator-1" x="505" y="6" width="109" height="217"/>
 		<Region name ="curator-2" x="505" y="258" width="105" height="213"/>
+
+		<Region name ="tiles" x="5" y="495" width="290" height="160" />
 		<!-- Add the rest of the animations from the atlas def and make the animations-->
 	</Regions>
 	<Animations>

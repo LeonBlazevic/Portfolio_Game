@@ -4,6 +4,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using MonoGameLibrary;
 using MonoGameLibrary.Graphics;
+using PortfolioGame.Game_Logic;
 using PortfolioGame.GameObjects;
 using PortfolioGame.UI;
 using System.Collections.Generic;
@@ -72,13 +73,14 @@ public class Game1 : Game
 
         _tileMap = Tilemap.FromFile(Content, "images/tilemap-definition.xml");
 
-        float scaleX = 0.6f;
-        float scaleY = 0.6f;
+        float scaleX = 1.5f;
+        float scaleY = 1.5f;
         _tileMap.Scale = new Vector2(scaleX, scaleY);
 
         _mapWidth = _tileMap.Columns;
         _mapHeight = _tileMap.Rows;
         _tileSize = (int)_tileMap.TileWidth;
+        TilemapMovementValidator validator() => new TilemapMovementValidator(_tileMap);
 
         _spriteBatch = new SpriteBatch(GraphicsDevice);
 
@@ -97,16 +99,16 @@ public class Game1 : Game
                 { Direction.Left, atlas.CreateAnimatedSprite("agent-left-animation") },
                 { Direction.Right, atlas.CreateAnimatedSprite("agent-right-animation") }
             };
-        _agent = new Agent(agentAnimations, Vector2.Zero, _spriteBatch);
+        _agent = new Agent(agentAnimations, Vector2.Zero, _spriteBatch, validator(), _graphics.GraphicsDevice);
         foreach (KeyValuePair<Direction, AnimatedSprite> anim in agentAnimations)
         {
             anim.Value.CenterOrigin();
-            anim.Value.Scale = new Vector2(0.5f, 0.5f);
+            anim.Value.Scale = new Vector2(1.5f, 1.5f);
         }
 
         _curatorAnimationStanding = atlas.CreateAnimatedSprite("curator-animation");
-        _curatorAnimationStanding.Scale = new Vector2(0.6f, 0.6f);
-        _curator = new Curator(_curatorAnimationStanding, new Vector2(400, 400), _spriteBatch);
+        _curatorAnimationStanding.Scale = new Vector2(1.7f, 1.7f);
+        _curator = new Curator(_curatorAnimationStanding, new Vector2(128, 128), _spriteBatch);
 
         _font = Content.Load<SpriteFont>("fonts/DialogueFont");
         var boxTexture = Content.Load<Texture2D>("images/dialogue-box");
@@ -178,7 +180,7 @@ public class Game1 : Game
 
     protected override void Draw(GameTime gameTime)
     {
-        GraphicsDevice.Clear(Color.OrangeRed);
+        GraphicsDevice.Clear(Color.Black);
 
         // Begin the sprite batch to prepare for rendering.
         _spriteBatch.Begin(samplerState: SamplerState.PointClamp, transformMatrix: _camera.Transform);

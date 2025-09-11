@@ -35,7 +35,6 @@ public class Curator
 
     public void Draw(SpriteBatch spriteBatch)
     {
-        Vector2 origin = new Vector2(_sprite.Width / 2f, _sprite.Height / 2f);
 
         _sprite.Draw(spriteBatch, _position);
     }

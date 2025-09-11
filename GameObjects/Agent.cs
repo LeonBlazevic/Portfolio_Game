@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using MonoGameLibrary;
 using MonoGameLibrary.Graphics;
+using PortfolioGame.Game_Logic;
 using System;
 using System.Collections.Generic;
 using static PortfolioGame.Game1;
@@ -17,13 +18,15 @@ public class Agent
 
     private Vector2 _position;
 
-
+    private IMovementValidator _movementValidator;
 
     private Vector2 newPosition;
 
     private SpriteBatch spritebatch;
 
     private const float MOVEMENT_SPEED = 7.0f;
+
+
 
     public float Speed
     {
@@ -33,13 +36,20 @@ public class Agent
     private Dictionary<Game1.Direction, AnimatedSprite> _animationsDict;
     private Game1.Direction _currentDirection;
 
-    public Agent(Dictionary<Direction, AnimatedSprite> animations, Vector2 position, SpriteBatch spritebatch)
+
+    private Texture2D _debugTexture;
+    public Agent(Dictionary<Direction, AnimatedSprite> animations, Vector2 position, SpriteBatch spritebatch, IMovementValidator validator, GraphicsDevice graphicsDevice)
     {
         _animationsDict = animations;
         _position = position;
         _currentDirection = Direction.Idle;
         _sprite = _animationsDict[_currentDirection];
         this.spritebatch = spritebatch;
+        _movementValidator = validator;
+
+        // create a 1x1 white texture for debugging
+        _debugTexture = new Texture2D(graphicsDevice, 1, 1);
+        _debugTexture.SetData(new[] { Color.White });
     }
 
 
@@ -116,8 +126,14 @@ public class Agent
             }
 
         }
-        //if (CanMove(newPosition))
+        Vector2 agentSize = new Vector2(_sprite.Width, _sprite.Height);
+
+        if (_movementValidator.CanMove(newPosition, agentSize))
+        {
             _position = newPosition;
+        }
+
+
     }
     private void CheckKeyboardInput()
     {
@@ -169,16 +185,32 @@ public class Agent
         else
             _currentDirection = Direction.Idle;
 
-       _sprite = _animationsDict[_currentDirection];
-        //if (CanMove(newPosition))
-        _position = newPosition;
+        Vector2 agentSize = new Vector2(_sprite.Width, _sprite.Height);
+
+        if (_movementValidator.CanMove(newPosition, agentSize))
+        {
+            _position = newPosition;
+        }
+
+
     }
 
     public void Draw(SpriteBatch spriteBatch)
     {
-        Vector2 origin = new Vector2(_sprite.Width / 2f, _sprite.Height / 2f);
+        Vector2 agentSize = new Vector2(_sprite.Width, _sprite.Height); // sprite size
+        Vector2 topLeft = _position - new Vector2(_sprite.Width / 2f, _sprite.Height / 2f); // adjust for origin
 
         _sprite.Draw(spriteBatch, _position);
+
+        //// draw collision rectangle
+        //Rectangle collisionBox = new Rectangle(
+        //    (int)topLeft.X,
+        //    (int)topLeft.Y,
+        //    (int)agentSize.X,
+        //    (int)agentSize.Y
+        //);
+
+        //spriteBatch.Draw(_debugTexture, collisionBox, Color.Red * 0.5f); // semi-transparent red
     }
 
     public void Update(GameTime gameTime)

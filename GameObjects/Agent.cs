@@ -25,7 +25,7 @@ public class Agent
     private SpriteBatch spritebatch;
 
     private const float MOVEMENT_SPEED = 7.0f;
-
+    public bool IsInteracting { get; internal set; } = false;
 
 
     public float Speed
@@ -58,7 +58,6 @@ public class Agent
         get { return _position; }
     }
 
-   
 
     public void Initialize(Vector2 startingPosition)
     {
@@ -67,6 +66,8 @@ public class Agent
 
     public void HandleInput()
     {
+        if(IsInteracting)
+            return;
         CheckKeyboardInput();
 
         CheckGamePadInput();

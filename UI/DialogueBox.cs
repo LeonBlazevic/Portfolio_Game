@@ -31,6 +31,10 @@ namespace PortfolioGame.UI
         private List<string> _lastLines;
         private KeyboardState _prevKb;
 
+        private List<DialogueChoice> _choices;
+        private int _selectedChoice = 0;
+        private bool _isChoiceMode = false;
+
         public DialogueBox(Texture2D background, SpriteFont font, Rectangle bounds, SoundEffect blip = null, Vector2? padding = null, int borderPx = 8)
         {
             _background = background;
@@ -51,6 +55,13 @@ namespace PortfolioGame.UI
             StartNext();
         }
 
+        public void SetChoices(List<DialogueChoice> choices)
+        {
+            _choices = choices;
+            _isChoiceMode = true;
+            _isActive = true;
+            _selectedChoice = 0;
+        }
         private void StartNext()
         {
             if (_queue.Count == 0)
@@ -86,7 +97,7 @@ namespace PortfolioGame.UI
             if (_waitingForClose)
             {
                 if (eJustPressed)
-                    _isActive = false;  // ✅ extra press closes
+                    _isActive = false;  // extra press closes
             }
             else if (!_isFinished)
             {
@@ -122,12 +133,33 @@ namespace PortfolioGame.UI
                     }
                     else
                     {
-                        // ✅ Close immediately after the last line
+                        // Close immediately after the last line
                         _isActive = false;
                     }
                 }
             }
-            
+
+
+
+
+            // If Choice mode, handle up/down and selection
+            if (_isChoiceMode)
+            {
+                if(kb.IsKeyDown(Keys.W) && !_prevKb.IsKeyDown(Keys.W))
+                {
+                    _selectedChoice = (_selectedChoice - 1 + _choices.Count) % _choices.Count;
+                }
+                else if(kb.IsKeyDown(Keys.S) && !_prevKb.IsKeyDown(Keys.S))
+                {
+                    _selectedChoice = (_selectedChoice + 1 ) % _choices.Count;
+                }
+                else if(eJustPressed)
+                {
+                    // Select current choice
+                    _choices[_selectedChoice].OnSelect?.Invoke();
+                    _isChoiceMode = false;
+                }
+            }
 
             _prevKb = kb;
         }
@@ -237,12 +269,23 @@ namespace PortfolioGame.UI
             var wrapped = WrapText(_visibleText, inner.Width);
 
             // Draw lines until we run out of vertical space
-            float lineHeight = _font.LineSpacing; // or _font.MeasureString("A").Y
+            float lineHeight = _font.LineSpacing; 
             int maxLines = inner.Height / (int)lineHeight;
             for (int i = 0; i < Math.Min(wrapped.Count, maxLines); i++)
             {
                 Vector2 pos = new Vector2(inner.X, inner.Y + i * lineHeight);
                 spriteBatch.DrawString(_font, wrapped[i], pos, Color.White);
+            }
+
+            if (_isChoiceMode)
+            {
+                for(int i=0; i< _choices.Count; i++)
+                {
+                    Vector2 pos = new Vector2(inner.X + 20, inner.Y + (wrapped.Count + i) * lineHeight);
+                    Color color = (i == _selectedChoice) ? Color.Yellow : Color.White;
+                    spriteBatch.DrawString(_font, _choices[i].Text, pos, color);
+                }
+                return;
             }
         }
 
@@ -292,7 +335,7 @@ namespace PortfolioGame.UI
             sb.Draw(tex, dstBR, srcBR, Color.White);
         }
 
-        // Optional: expose a method to change bounds at runtime (for resize)
+        
         public void SetBounds(Rectangle newBounds)
         {
             _bounds = newBounds;

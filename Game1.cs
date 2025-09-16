@@ -13,7 +13,7 @@ namespace PortfolioGame;
 
 public class Game1 : Game
 {
-    private GraphicsDeviceManager _graphics;
+    public GraphicsDeviceManager _graphics;
     private SpriteBatch _spriteBatch;
 
     private Tilemap _tileMap;
@@ -30,11 +30,17 @@ public class Game1 : Game
     private Curator _curator;
     private DialogueBox _dialogueBox;
     private SpriteFont _font;
+    private bool isFirstInteraction = true;
 
     private Camera _camera;
     private int _mapWidth = 50;
     private int _mapHeight = 50;
     private int _tileSize = 32;
+    private MouseState _mouseState;
+    private Walkie _walkie;
+    private Vector2 _mousePosition;
+    private bool walkieUnlocked = false;
+
 
     private KeyboardState _prevKb;
     public Game1()
@@ -51,10 +57,6 @@ public class Game1 : Game
 
         // TODO: Add your initialization logic here
         base.Initialize();
-
-
-
-
         Core.ExitOnEscape = true;
     }
     public enum Direction
@@ -70,6 +72,11 @@ public class Game1 : Game
     {
 
         TextureAtlas atlas = TextureAtlas.FromFile(Content, "images/atlas-definition.xml");
+
+        Vector2 topLeft = new Vector2(64, 64);
+        AnimatedSprite walkieSprite = atlas.CreateAnimatedSprite("walkie-animation");
+        walkieSprite.Scale = new Vector2(1.5f, 1.5f);
+        
 
         _tileMap = Tilemap.FromFile(Content, "images/tilemap-definition.xml");
 
@@ -88,8 +95,7 @@ public class Game1 : Game
         int screenHeight = _graphics.PreferredBackBufferHeight;
         Rectangle dialogBounds = new Rectangle(0, screenHeight * 3 / 4, screenWidth, screenHeight / 4);
 
-        Vector2 dialogueBoxPos = new Vector2(0, screenHeight * 3 / 4);
-        Vector2 dialogueBoxSize = new Vector2(screenWidth, screenHeight / 4);
+        
 
         Dictionary<Direction, AnimatedSprite> agentAnimations = new Dictionary<Direction, AnimatedSprite>
             {
@@ -111,10 +117,23 @@ public class Game1 : Game
         _curator = new Curator(_curatorAnimationStanding, new Vector2(128, 128), _spriteBatch);
 
         _font = Content.Load<SpriteFont>("fonts/DialogueFont");
-        var boxTexture = Content.Load<Texture2D>("images/dialogue-box");
+        Texture2D boxTexture = Content.Load<Texture2D>("images/dialogue-box");
         SoundEffect _blip = Content.Load<SoundEffect>("sounds/blip");
 
         _dialogueBox = new DialogueBox(boxTexture, _font, dialogBounds, _blip, new Vector2(18, 12), borderPx: 8);
+
+        _walkie = new Walkie(
+            walkieSprite,
+            topLeft,
+            boxTexture,
+            _font,
+            _blip,
+            new Rectangle(0, screenHeight * 3 / 4, screenWidth, screenHeight / 4),
+            new Vector2(18, 12),
+            border: 8
+            );
+        _walkie.CenterOrigin();
+
 
         _camera = new Camera(GraphicsDevice.Viewport);
 
@@ -146,29 +165,66 @@ public class Game1 : Game
             _graphics.ApplyChanges();
         }
 
+        _mouseState = Mouse.GetState();
+        _mousePosition = _mouseState.Position.ToVector2();
         _agent.Update(gameTime);
         _curator.Update(gameTime);
-        
+        _walkie.Update(gameTime, _mouseState, _mousePosition);
 
 
 
-        var kb = Keyboard.GetState();
+        KeyboardState kb = Keyboard.GetState();
         bool ePressed = kb.IsKeyDown(Keys.E);
         bool eJustPressed = ePressed && !_prevKb.IsKeyDown(Keys.E);
 
 
         if (!_dialogueBox.IsActive &&
             Vector2.Distance(_agent.Position, _curator.Position) < 48 &&
-            eJustPressed)
+            eJustPressed && isFirstInteraction)
         {
-            var lines = new List<string> 
+            _agent.IsInteracting = true;
+            List<string> lines_firstInteraction = new List<string>
             {
-                "Hello friend. This world is my portfolio.",
-                "I made these games, websites, and a bunch of nonsense."
+                "Hello agent. This world is my portfolio.",
+                "I made these games, websites, and a bunch of other projects." ,
+                "Here, take this walkie talkie so we can stay in touch!",
+                "If you have any questions about anything in the world, press the walkie talkie icon or press E on something thats your question."
             };
-            _dialogueBox.SetDialogue(lines);
+            _dialogueBox.SetDialogue(lines_firstInteraction);
+            isFirstInteraction = false;
+
         }
 
+        if (!_dialogueBox.IsActive &&
+            Vector2.Distance(_agent.Position, _curator.Position) < 48 &&
+            eJustPressed && !isFirstInteraction)
+        {
+            _agent.IsInteracting = true;
+            List<string> lines_secondInteraction = new List<string>
+            {
+                "Oh, it's you again. How's it going?",
+            };
+            _dialogueBox.SetDialogue(lines_secondInteraction);
+            _dialogueBox.SetChoices(new List<DialogueChoice>
+            {
+                new DialogueChoice("Projects", () => _dialogueBox.SetDialogue(new [] { "I built some cool games and websites!" })),
+                new DialogueChoice("My life", () => _dialogueBox.SetDialogue(new [] { "I'm a CS student and this world is my portfolio." })),
+                new DialogueChoice("Roadtrip", () => _dialogueBox.SetDialogue(new [] { "Let me tell you about my travels..." })),
+                new DialogueChoice("Playground", () => _dialogueBox.SetDialogue(new [] { "There's a minigame here, go check it out!" }))
+            });
+
+        }
+
+
+        if (!_dialogueBox.IsActive)
+        {
+            _agent.IsInteracting = false;
+        }
+        if (!isFirstInteraction && !walkieUnlocked && !_dialogueBox.IsActive)
+        {
+            walkieUnlocked = true;
+            _walkie.StartUnlockAnimation();
+        }
         _dialogueBox.Update(gameTime);
         UpdateDialogueBounds();
 
@@ -193,6 +249,13 @@ public class Game1 : Game
 
 
         _spriteBatch.Begin(samplerState: SamplerState.PointClamp);
+
+        if (walkieUnlocked)
+        {
+            _walkie.Draw(_spriteBatch, _walkie.Position);
+            _walkie.Draw(_spriteBatch);
+            
+        }
         _dialogueBox.Draw(_spriteBatch);
         _spriteBatch.End();
 

@@ -28,6 +28,7 @@ public class Agent
     public bool IsInteracting { get; internal set; } = false;
 
     private readonly List<ICollidable> _collidables;
+
     public float Speed
     {
         get {  return MOVEMENT_SPEED; }
@@ -71,6 +72,7 @@ public class Agent
     public Vector2 Position
     {
         get { return _position; }
+        set { _position = value; }
     }
 
 
@@ -229,13 +231,16 @@ public class Agent
             (int)agentSize.Y
         );
 
-        if (!_movementValidator.CanMove(testPositionY, agentSize) && CollidesWithObjects(boundsY))
+        if (_movementValidator.CanMove(testPositionY, agentSize) && !CollidesWithObjects(boundsY))
+        {
+            _position.Y = newPosition.Y;
+        }
+        else
         {
             _sprite = _animationsDict[Direction.Idle];
-            return;
         }
 
-        _position.Y = newPosition.Y;
+     
 
     }
 
@@ -253,14 +258,14 @@ public class Agent
         _sprite.Draw(spriteBatch, _position);
 
         // draw collision rectangle
-        Rectangle collisionBox = new Rectangle(
-            (int)topLeft.X,
-            (int)topLeft.Y,
-            (int)agentSize.X,
-            (int)agentSize.Y
-        );
+        //Rectangle collisionBox = new Rectangle(
+        //    (int)topLeft.X,
+        //    (int)topLeft.Y,
+        //    (int)agentSize.X,
+        //    (int)agentSize.Y
+        //);
 
-        spriteBatch.Draw(_debugTexture, collisionBox, Color.Red * 0.5f); // semi-transparent red
+        //spriteBatch.Draw(_debugTexture, collisionBox, Color.Red * 0.5f); // semi-transparent red
     }
 
     public void Update(GameTime gameTime)

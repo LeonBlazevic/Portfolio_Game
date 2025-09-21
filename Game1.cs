@@ -42,7 +42,12 @@ public class Game1 : Game
     private bool walkieUnlocked = false;
     private List<ICollidable> _collidables;
 
+
+
+
     private KeyboardState _prevKb;
+    private bool _isWalkieActive;
+
     public Game1()
     {
         _graphics = new GraphicsDeviceManager(this);
@@ -67,7 +72,13 @@ public class Game1 : Game
         Left,
         Right
     }
-
+    private Vector2 TileToWorld(int tileX, int tileY)
+    {
+        return new Vector2(
+            (tileX + 0.5f) * _tileMap.TileWidth,
+            (tileY + 0.5f) * _tileMap.TileHeight
+        );
+    }
     protected override void LoadContent()
     {
 
@@ -76,9 +87,9 @@ public class Game1 : Game
         Vector2 topLeft = new Vector2(64, 64);
         AnimatedSprite walkieSprite = atlas.CreateAnimatedSprite("walkie-animation");
         walkieSprite.Scale = new Vector2(1.5f, 1.5f);
+        _spriteBatch = new SpriteBatch(GraphicsDevice);
 
-
-        _tileMap = Tilemap.FromTmx(Content, "images/Tilemap-new.tmx");
+        _tileMap = Tilemap.FromTmx(Content, "images/Tilemap-new.tmx", _spriteBatch);
 
 
         float scaleX = 1.5f;
@@ -90,7 +101,7 @@ public class Game1 : Game
         _tileSize = (int)_tileMap.TileWidth;
         TilemapMovementValidator validator() => new TilemapMovementValidator(_tileMap);
 
-        _spriteBatch = new SpriteBatch(GraphicsDevice);
+        
 
         int screenWidth = _graphics.PreferredBackBufferWidth;
         int screenHeight = _graphics.PreferredBackBufferHeight;
@@ -112,7 +123,12 @@ public class Game1 : Game
                 { Direction.Left, atlas.CreateAnimatedSprite("agent-left-animation") },
                 { Direction.Right, atlas.CreateAnimatedSprite("agent-right-animation") }
             };
-        _agent = new Agent(agentAnimations, new Vector2(500,500), _spriteBatch, validator(), _graphics.GraphicsDevice, _collidables);
+
+
+
+        _agent = new Agent(agentAnimations, TileToWorld(19, 22), _spriteBatch, validator(), _graphics.GraphicsDevice, _collidables);
+
+
         foreach (KeyValuePair<Direction, AnimatedSprite> anim in agentAnimations)
         {
             anim.Value.CenterOrigin();
@@ -135,6 +151,7 @@ public class Game1 : Game
             _blip,
             new Rectangle(0, screenHeight * 3 / 4, screenWidth, screenHeight / 4),
             new Vector2(18, 12),
+            _agent,
             border: 8
             );
         _walkie.CenterOrigin();
@@ -235,6 +252,11 @@ public class Game1 : Game
             walkieUnlocked = true;
             _walkie.StartUnlockAnimation();
         }
+        if (_walkie != null && walkieUnlocked && _walkie.IsActive())
+        {
+            _agent.IsInteracting = true;
+            _isWalkieActive = true;
+        }
         _dialogueBox.Update(gameTime);
         UpdateDialogueBounds();
 
@@ -251,7 +273,8 @@ public class Game1 : Game
         // Begin the sprite batch to prepare for rendering.
         _spriteBatch.Begin(samplerState: SamplerState.PointClamp, transformMatrix: _camera.Transform);
 
-        _tileMap.Draw(_spriteBatch);
+        _tileMap.Draw(_spriteBatch, gameTime);
+
 
         _agent.Draw(_spriteBatch);
         _curator.Draw(_spriteBatch);

@@ -27,7 +27,7 @@ public class Agent
     private const float MOVEMENT_SPEED = 7.0f;
     public bool IsInteracting { get; internal set; } = false;
 
-
+    private readonly List<ICollidable> _collidables;
     public float Speed
     {
         get {  return MOVEMENT_SPEED; }
@@ -38,7 +38,12 @@ public class Agent
 
 
     private Texture2D _debugTexture;
-    public Agent(Dictionary<Direction, AnimatedSprite> animations, Vector2 position, SpriteBatch spritebatch, IMovementValidator validator, GraphicsDevice graphicsDevice)
+    public Agent(Dictionary<Direction, AnimatedSprite> animations,
+             Vector2 position,
+             SpriteBatch spritebatch,
+             IMovementValidator validator,
+             GraphicsDevice graphicsDevice,
+             List<ICollidable> collidables)
     {
         _animationsDict = animations;
         _position = position;
@@ -46,10 +51,20 @@ public class Agent
         _sprite = _animationsDict[_currentDirection];
         this.spritebatch = spritebatch;
         _movementValidator = validator;
+        _collidables = collidables;
 
-        // create a 1x1 white texture for debugging
         _debugTexture = new Texture2D(graphicsDevice, 1, 1);
         _debugTexture.SetData(new[] { Color.White });
+    }
+
+    private bool CollidesWithObjects(Rectangle agentBounds)
+    {
+        foreach (var obj in _collidables)
+        {
+            if (agentBounds.Intersects(obj.GetBounds()))
+                return true;
+        }
+        return false;
     }
 
 
@@ -186,15 +201,49 @@ public class Agent
         else
             _currentDirection = Direction.Idle;
 
+        _sprite = _animationsDict[_currentDirection];   
+
+
         Vector2 agentSize = new Vector2(_sprite.Width, _sprite.Height);
 
-        if (_movementValidator.CanMove(newPosition, agentSize))
+        // Step 1: try moving in X
+        Vector2 testPositionX = new Vector2(newPosition.X, _position.Y);
+        Rectangle boundsX = new Rectangle(
+            (int)(testPositionX.X - agentSize.X / 2),
+            (int)(testPositionX.Y - agentSize.Y / 2),
+            (int)agentSize.X,
+            (int)agentSize.Y
+        );
+
+        if (_movementValidator.CanMove(testPositionX, agentSize) && !CollidesWithObjects(boundsX))
         {
-            _position = newPosition;
+            _position.X = newPosition.X;
         }
 
+        // Step 2: try moving in Y
+        Vector2 testPositionY = new Vector2(_position.X, newPosition.Y);
+        Rectangle boundsY = new Rectangle(
+            (int)(testPositionY.X - agentSize.X / 2),
+            (int)(testPositionY.Y - agentSize.Y / 2),
+            (int)agentSize.X,
+            (int)agentSize.Y
+        );
+
+        if (!_movementValidator.CanMove(testPositionY, agentSize) && CollidesWithObjects(boundsY))
+        {
+            _sprite = _animationsDict[Direction.Idle];
+            return;
+        }
+
+        _position.Y = newPosition.Y;
 
     }
+
+    public Vector2 GetCenterOffset()
+    {
+        return new Vector2(_sprite.Width / 2, _sprite.Height / 2);
+    }
+
 
     public void Draw(SpriteBatch spriteBatch)
     {
@@ -203,15 +252,15 @@ public class Agent
 
         _sprite.Draw(spriteBatch, _position);
 
-        //// draw collision rectangle
-        //Rectangle collisionBox = new Rectangle(
-        //    (int)topLeft.X,
-        //    (int)topLeft.Y,
-        //    (int)agentSize.X,
-        //    (int)agentSize.Y
-        //);
+        // draw collision rectangle
+        Rectangle collisionBox = new Rectangle(
+            (int)topLeft.X,
+            (int)topLeft.Y,
+            (int)agentSize.X,
+            (int)agentSize.Y
+        );
 
-        //spriteBatch.Draw(_debugTexture, collisionBox, Color.Red * 0.5f); // semi-transparent red
+        spriteBatch.Draw(_debugTexture, collisionBox, Color.Red * 0.5f); // semi-transparent red
     }
 
     public void Update(GameTime gameTime)

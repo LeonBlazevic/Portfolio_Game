@@ -15,6 +15,7 @@
     <None Remove="Content\images\atlas-definition.xml" />
     <None Remove="Content\images\atlas.png" />
     <None Remove="Content\images\dialogue-box.png" />
+    <None Remove="Content\images\tilemap-definition.xml" />
     <None Remove="Icon.ico" />
     <None Remove="Icon.bmp" />
   </ItemGroup>
@@ -37,6 +38,14 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\Desktop\FERIT - Leon\4. semestar\RPPOON\Vježbanje\MonoGameLibrary\MonoGameLibrary.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="Content\images\Tilemap-new.tmx">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="Content\images\tileset-1.tsx">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
   <Target Name="RestoreDotnetTools" BeforeTargets="CollectPackageReferences">
     <Message Text="Restoring dotnet tools (this might take a while depending on your internet speed and should only happen upon building your project for the first time, or after upgrading MonoGame, or clearing your nuget cache)" Importance="High" />

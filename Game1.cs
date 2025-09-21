@@ -40,7 +40,7 @@ public class Game1 : Game
     private Walkie _walkie;
     private Vector2 _mousePosition;
     private bool walkieUnlocked = false;
-
+    private List<ICollidable> _collidables;
 
     private KeyboardState _prevKb;
     public Game1()
@@ -76,9 +76,10 @@ public class Game1 : Game
         Vector2 topLeft = new Vector2(64, 64);
         AnimatedSprite walkieSprite = atlas.CreateAnimatedSprite("walkie-animation");
         walkieSprite.Scale = new Vector2(1.5f, 1.5f);
-        
 
-        _tileMap = Tilemap.FromFile(Content, "images/tilemap-definition.xml");
+
+        _tileMap = Tilemap.FromTmx(Content, "images/Tilemap-new.tmx");
+
 
         float scaleX = 1.5f;
         float scaleY = 1.5f;
@@ -95,7 +96,13 @@ public class Game1 : Game
         int screenHeight = _graphics.PreferredBackBufferHeight;
         Rectangle dialogBounds = new Rectangle(0, screenHeight * 3 / 4, screenWidth, screenHeight / 4);
 
-        
+        _curatorAnimationStanding = atlas.CreateAnimatedSprite("curator-animation");
+        _curatorAnimationStanding.Scale = new Vector2(1.7f, 1.7f);
+        _curator = new Curator(_curatorAnimationStanding, new Vector2(128, 128), _spriteBatch, _graphics.GraphicsDevice);
+
+
+        _collidables = new List<ICollidable>();
+        _collidables.Add(_curator);
 
         Dictionary<Direction, AnimatedSprite> agentAnimations = new Dictionary<Direction, AnimatedSprite>
             {
@@ -105,16 +112,14 @@ public class Game1 : Game
                 { Direction.Left, atlas.CreateAnimatedSprite("agent-left-animation") },
                 { Direction.Right, atlas.CreateAnimatedSprite("agent-right-animation") }
             };
-        _agent = new Agent(agentAnimations, Vector2.Zero, _spriteBatch, validator(), _graphics.GraphicsDevice);
+        _agent = new Agent(agentAnimations, new Vector2(500,500), _spriteBatch, validator(), _graphics.GraphicsDevice, _collidables);
         foreach (KeyValuePair<Direction, AnimatedSprite> anim in agentAnimations)
         {
             anim.Value.CenterOrigin();
             anim.Value.Scale = new Vector2(1.5f, 1.5f);
         }
 
-        _curatorAnimationStanding = atlas.CreateAnimatedSprite("curator-animation");
-        _curatorAnimationStanding.Scale = new Vector2(1.7f, 1.7f);
-        _curator = new Curator(_curatorAnimationStanding, new Vector2(128, 128), _spriteBatch);
+        
 
         _font = Content.Load<SpriteFont>("fonts/DialogueFont");
         Texture2D boxTexture = Content.Load<Texture2D>("images/dialogue-box");
@@ -136,6 +141,9 @@ public class Game1 : Game
 
 
         _camera = new Camera(GraphicsDevice.Viewport);
+
+
+        
 
     }
     private void UpdateDialogueBounds()
@@ -170,16 +178,18 @@ public class Game1 : Game
         _agent.Update(gameTime);
         _curator.Update(gameTime);
         _walkie.Update(gameTime, _mouseState, _mousePosition);
-
+        _camera = new Camera(GraphicsDevice.Viewport);
 
 
         KeyboardState kb = Keyboard.GetState();
         bool ePressed = kb.IsKeyDown(Keys.E);
         bool eJustPressed = ePressed && !_prevKb.IsKeyDown(Keys.E);
 
+        Vector2 agentCenter = _agent.Position + _agent.GetCenterOffset();
+        Vector2 curatorCenter = _curator.Position + _curator.GetCenterOffset();
 
         if (!_dialogueBox.IsActive &&
-            Vector2.Distance(_agent.Position, _curator.Position) < 48 &&
+            Vector2.Distance(agentCenter, curatorCenter) < 254 &&
             eJustPressed && isFirstInteraction)
         {
             _agent.IsInteracting = true;

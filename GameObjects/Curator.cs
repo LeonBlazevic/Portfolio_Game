@@ -8,40 +8,60 @@ using System.Text;
 using System.Threading.Tasks;
 
 namespace PortfolioGame.GameObjects;
-public class Curator
+public class Curator : ICollidable
 {
     public EventHandler BodyCollision;
-
     private AnimatedSprite _sprite;
-
     private Vector2 _position;
     private SpriteBatch spritebatch;
-    public Vector2 Position
-    {
-        get { return _position; }
-    }
-    public Curator(AnimatedSprite sprite, Vector2 position, SpriteBatch spritebatch)
+
+    private Texture2D _debugTexture;
+
+    public Vector2 Position => _position;
+
+    public Curator(AnimatedSprite sprite, Vector2 position, SpriteBatch spritebatch, GraphicsDevice graphicsDevice)
     {
         _sprite = sprite;
         _position = position;
         this.spritebatch = spritebatch;
         _sprite.CenterOrigin();
+
+
+        _debugTexture = new Texture2D(graphicsDevice, 1, 1);
+        _debugTexture.SetData(new[] { Color.White });
     }
 
-    public void Initialize(Vector2 startingPosition)
+    public Rectangle GetBounds()
     {
+        int width = (int)_sprite.Width;
+        int height = (int)_sprite.Height;
 
+        int collisionHeight = height / 3; // only bottom third is solid
+
+        return new Rectangle(
+            (int)(_position.X - width / 2),
+            (int)(_position.Y + height / 2 - collisionHeight),
+            width,
+            collisionHeight
+        );
     }
+    public Vector2 GetCenterOffset()
+    {
+        return new Vector2(_sprite.Width / 2, _sprite.Height / 2);
+    }
+
 
     public void Draw(SpriteBatch spriteBatch)
     {
-
         _sprite.Draw(spriteBatch, _position);
+
+
+        // Draw collision bounds
+        //Rectangle bounds = GetBounds();
+        //spriteBatch.Draw(_debugTexture, bounds, Color.Blue * 0.5f);
     }
 
-    public void Update(GameTime gameTime)
-    {
-        _sprite.Update(gameTime);
-    }
+
+
+    public void Update(GameTime gameTime) => _sprite.Update(gameTime);
 }
-

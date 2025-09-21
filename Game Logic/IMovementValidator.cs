@@ -10,6 +10,6 @@ namespace PortfolioGame.Game_Logic
 {
     public interface IMovementValidator
     {
-        bool CanMove(Vector2 newPosition, Vector2 agentSize);
+        bool CanMove(Vector2 newPosition, Vector2 Size);
     }
 }

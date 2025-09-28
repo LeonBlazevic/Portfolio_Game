@@ -84,7 +84,7 @@ public class Game1 : Game
 
         TextureAtlas atlas = TextureAtlas.FromFile(Content, "images/atlas-definition.xml");
 
-        Vector2 topLeft = new Vector2(64, 64);
+        
         AnimatedSprite walkieSprite = atlas.CreateAnimatedSprite("walkie-animation");
         walkieSprite.Scale = new Vector2(1.5f, 1.5f);
         _spriteBatch = new SpriteBatch(GraphicsDevice);
@@ -143,18 +143,21 @@ public class Game1 : Game
 
         _dialogueBox = new DialogueBox(boxTexture, _font, dialogBounds, _blip, new Vector2(18, 12), borderPx: 8);
 
+        int margin = 10; // distance from the edges
+        Vector2 walkiePos = new Vector2(margin, margin);
+
         _walkie = new Walkie(
             walkieSprite,
-            topLeft,
+            walkiePos,
             boxTexture,
             _font,
             _blip,
             new Rectangle(0, screenHeight * 3 / 4, screenWidth, screenHeight / 4),
             new Vector2(18, 12),
             _agent,
-            border: 8
-            );
-        _walkie.CenterOrigin();
+            border: 4
+        );
+
 
 
         _camera = new Camera(GraphicsDevice.Viewport);
@@ -258,7 +261,13 @@ public class Game1 : Game
             _isWalkieActive = true;
         }
         _dialogueBox.Update(gameTime);
+
         UpdateDialogueBounds();
+        _walkie.UpdateDialogueBounds(
+            _graphics.PreferredBackBufferWidth,
+            _graphics.PreferredBackBufferHeight
+        );
+
 
         _camera.Follow(_agent.Position, _mapWidth, _mapHeight, _tileSize);
         _prevKb = kb;

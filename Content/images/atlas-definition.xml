@@ -14,6 +14,10 @@
 
 		<Region name ="walkie-1" x="0" y="128" width="64" height="64"/>
 		<Region name ="walkie-2" x="64" y="128" width="64" height="64"/>
+
+		<Region name="info-board" x="128" y="128" width="128" height="128"/>
+
+		<Region name="e-key" x="256" y="0" width="64" height="64"/>
 		<!-- Add the rest of the animations from the atlas def and make the animations-->
 	</Regions>
 	<Animations>

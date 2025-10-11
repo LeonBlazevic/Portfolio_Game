@@ -8,6 +8,7 @@ using PortfolioGame.Game_Logic;
 using PortfolioGame.GameObjects;
 using PortfolioGame.UI;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 
 namespace PortfolioGame;
 
@@ -42,7 +43,8 @@ public class Game1 : Game
     private bool walkieUnlocked = false;
     private List<ICollidable> _collidables;
 
-
+    private List<IInteractable> _interactables;
+    private InteractLetter _interactLetter;
 
 
     private KeyboardState _prevKb;
@@ -111,9 +113,18 @@ public class Game1 : Game
         _curatorAnimationStanding.Scale = new Vector2(1.7f, 1.7f);
         _curator = new Curator(_curatorAnimationStanding, new Vector2(128, 128), _spriteBatch, _graphics.GraphicsDevice);
 
-
+        
+        //var infoBoard = new Interactable(
+        //    atlas.Create)
         _collidables = new List<ICollidable>();
-        _collidables.Add(_curator);
+        //_collidables.Add(_curator);
+
+        _interactables = new List<IInteractable> { _curator};
+
+        Sprite eLetterSprite = new Sprite(atlas.GetRegion("e-key"));
+        _interactLetter = new InteractLetter(eLetterSprite, new Vector2(screenWidth - 64, screenHeight - 64));
+
+
 
         Dictionary<Direction, AnimatedSprite> agentAnimations = new Dictionary<Direction, AnimatedSprite>
             {
@@ -123,8 +134,6 @@ public class Game1 : Game
                 { Direction.Left, atlas.CreateAnimatedSprite("agent-left-animation") },
                 { Direction.Right, atlas.CreateAnimatedSprite("agent-right-animation") }
             };
-
-
 
         _agent = new Agent(agentAnimations, TileToWorld(19, 22), _spriteBatch, validator(), _graphics.GraphicsDevice, _collidables);
 
@@ -199,6 +208,35 @@ public class Game1 : Game
         _curator.Update(gameTime);
         _walkie.Update(gameTime, _mouseState, _mousePosition);
         _camera = new Camera(GraphicsDevice.Viewport);
+
+
+
+        // Find the closest interactable
+        IInteractable nearest = null;
+        float nearestDist = float.MaxValue;
+
+        foreach (var interactable in _interactables)
+        {
+            float dist = Vector2.Distance(_agent.Position, interactable.Position);
+            if (dist < interactable.InteractionRadius && dist < nearestDist)
+            {
+                nearest = interactable;
+                nearestDist = dist;
+            }
+        }
+
+
+        if (nearest != null)
+        {
+            _interactLetter.IsVisible = true;
+            _interactLetter.SetBasePosition( nearest.Position - new Vector2(0, 80));
+        }
+        else
+        {
+            _interactLetter.IsVisible = false;
+        }
+
+        _interactLetter.Update(gameTime);
 
 
         KeyboardState kb = Keyboard.GetState();
@@ -287,6 +325,16 @@ public class Game1 : Game
 
         _agent.Draw(_spriteBatch);
         _curator.Draw(_spriteBatch);
+        _interactLetter.Draw(_spriteBatch);
+
+        var debugTex = new Texture2D(GraphicsDevice, 1, 1);
+        debugTex.SetData(new[] { Color.Red });
+        _spriteBatch.Draw(debugTex, new Rectangle(100, 100, 32, 32), Color.Red * 0.5f);
+
+
+
+
+
         _spriteBatch.End();
 
 
@@ -299,8 +347,13 @@ public class Game1 : Game
             
         }
         _dialogueBox.Draw(_spriteBatch);
+
+        
         _spriteBatch.End();
+
+
 
         base.Draw(gameTime);
     }
+       
 }

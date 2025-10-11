@@ -8,7 +8,7 @@ using System.Text;
 using System.Threading.Tasks;
 
 namespace PortfolioGame.GameObjects;
-public class Curator : ICollidable
+public class Curator : ICollidable, IInteractable
 {
     public EventHandler BodyCollision;
     private AnimatedSprite _sprite;
@@ -18,6 +18,7 @@ public class Curator : ICollidable
     private Texture2D _debugTexture;
 
     public Vector2 Position => _position;
+    public float InteractionRadius => 100f;
 
     public Curator(AnimatedSprite sprite, Vector2 position, SpriteBatch spritebatch, GraphicsDevice graphicsDevice)
     {
@@ -45,10 +46,8 @@ public class Curator : ICollidable
             collisionHeight
         );
     }
-    public Vector2 GetCenterOffset()
-    {
-        return new Vector2(_sprite.Width / 2, _sprite.Height / 2);
-    }
+    public Vector2 GetCenterOffset() => new Vector2(_sprite.Width / 2, _sprite.Height / 2);
+    
 
 
     public void Draw(SpriteBatch spriteBatch)
@@ -57,11 +56,16 @@ public class Curator : ICollidable
 
 
         // Draw collision bounds
-        //Rectangle bounds = GetBounds();
-        //spriteBatch.Draw(_debugTexture, bounds, Color.Blue * 0.5f);
+        //rectangle bounds = getbounds();
+        //spritebatch.draw(_debugtexture, bounds, color.blue * 0.5f);
     }
 
 
 
     public void Update(GameTime gameTime) => _sprite.Update(gameTime);
+
+    public void OnInteract(Agent agent)
+    {
+        // Trigger dialogue logic here, or leave blank if handled externally
+    }
 }
